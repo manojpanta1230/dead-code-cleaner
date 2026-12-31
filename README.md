@@ -1,12 +1,11 @@
 <div align="center">
 
-<h1 align="center">
-  <span style="color:#06b6d4;">DEAD</span>
-  <span style="color:#ec4899;">CODE</span>
-  <span style="color:#f59e0b;">CLEANER</span>
-  <br>
-  <sub><code>dead-code-cleaner</code></sub>
-</h1>
+```text
+█▀▄ █▀▀ ▄▀█ █▀▄   █▀▀ █▀█ █▀▄ █▀▀   █▀▀ █   █▀▀ ▄▀█ █▄ █ █▀▀ █▀█
+█▄▀ ██▄ █▀█ █▄▀   █▄▄ █▄█ █▄▀ ██▄   █▄▄ █▄▄ ██▄ █▀█ █ ▀█ ██▄ █▀▄
+```
+
+# Dead Code Cleaner (`dead-code-cleaner`)
 
 **An AI agent skill by [manojpanta](https://github.com/manojpanta1230) that finds unused code, security & secret leaks, and errors/warnings—and removes dead code in small, tested steps.**  
 *Reports first. Explains the problem & solution. Changes nothing until you approve.*
