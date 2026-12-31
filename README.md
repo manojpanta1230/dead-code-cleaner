@@ -1,24 +1,13 @@
-<div align="center">
+﻿<div align="center">
 
 ```ansi
-[1;36m██████╗ ███████╗ █████╗ ██████╗ [0m     [1;35m██████╗ ██████╗ ██████╗ ███████╗[0m
-[1;36m██╔══██╗██╔════╝██╔══██╗██╔══██╗[0m    [1;35m██╔════╝██╔═══██╗██╔══██╗██╔════╝[0m
-[1;36m██║  ██║█████╗  ███████║██║  ██║[0m    [1;35m██║     ██║   ██║██║  ██║█████╗  [0m
-[1;36m██║  ██║██╔══╝  ██╔══██║██║  ██║[0m    [1;35m██║     ██║   ██║██║  ██║██╔══╝  [0m
-[1;36m██████╔╝███████╗██║  ██║██████╔╝[0m    [1;35m╚██████╗╚██████╔╝██████╔╝███████╗[0m
-[1;36m╚═════╝ ╚══════╝╚═╝  ╚═╝╚═════╝ [0m     [1;35m╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝[0m
-
-  [1;33m██████╗██╗     ███████╗ █████╗ ███╗   ██╗███████╗██████╗ [0m
- [1;33m██╔════╝██║     ██╔════╝██╔══██╗████╗  ██║██╔════╝██╔══██╗[0m
- [1;33m██║     ██║     █████╗  ███████║██╔██╗ ██║█████╗  ██████╔╝[0m
- [1;33m██║     ██║     ██╔══╝  ██╔══██║██║╚██╗██║██╔══╝  ██╔══██╗[0m
- [1;33m╚██████╗███████╗███████╗██║  ██║██║ ╚████║███████╗██║  ██║[0m
-  [1;33m╚═════╝╚══════╝╚══════╝╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝[0m
+[1;36m█▀▄ █▀▀ ▄▀█ █▀▄[0m   [1;35m█▀▀ █▀█ █▀▄ █▀▀[0m   [1;33m█▀▀ █   █▀▀ ▄▀█ █▄ █ █▀▀ █▀█[0m
+[1;36m█▄▀ ██▄ █▀█ █▄▀[0m   [1;35m█▄▄ █▄█ █▄▀ ██▄[0m   [1;33m█▄▄ █▄▄ ██▄ █▀█ █ ▀█ ██▄ █▀▄[0m
 ```
 
 # Dead Code Cleaner (`dead-code-cleaner`)
 
-**An AI agent skill by [manojpanta](https://github.com/manojpanta1230) that finds unused code, security & secret leaks, and errors/warnings—and removes dead code in small, tested steps.**  
+**An AI agent skill by [manojpanta](https://github.com/manojpanta1230) that finds unused code, security & secret leaks, and errors/warningsâ€”and removes dead code in small, tested steps.**  
 *Reports first. Explains the problem & solution. Changes nothing until you approve.*
 
 [![GitHub](https://img.shields.io/badge/GitHub-manojpanta1230-181717?logo=github)](https://github.com/manojpanta1230/dead-code-cleaner)
@@ -32,7 +21,7 @@
 ## What It Checks
 - **Dead Code:** Unused files, functions, imports, dependencies, and static assets (`public/`, `assets/`), while excluding framework entrypoints (e.g., Next.js `app/**/page.tsx`, `layout.tsx`, `route.ts`, `middleware.ts`, `next.config.*`) and distinguishing dead code from over-exported symbols.
 - **Security & Secret Leaks:** Hardcoded API keys, tokens, passwords, `.env` files tracked in Git, vulnerable dependencies, risky code patterns, and **browser/client-side token exposure** (`NEXT_PUBLIC_`, `VITE_`, `REACT_APP_`, `localStorage`) with `CRITICAL: High Penetration Risk` alerts.
-- **Errors & Warnings:** Compiler errors, type errors, lint warnings, and deprecations—with a **problem / impact** explanation and **recommended solution** for every finding.
+- **Errors & Warnings:** Compiler errors, type errors, lint warnings, and deprecationsâ€”with a **problem / impact** explanation and **recommended solution** for every finding.
 
 ## Supported Languages
 Works on **any programming language** (including monorepos):  
@@ -56,7 +45,7 @@ Copy this whole folder, keeping the name `dead-code-cleaner`:
 - `"Remove the high-confidence items from the report."`
 
 ## How It Works
-`Prepare` → `Find & Scan (Dead Code + Security + Errors)` → `Verify` → `Report (with Problem & Solution)` → `Remove in small groups` → `Summarize`
+`Prepare` â†’ `Find & Scan (Dead Code + Security + Errors)` â†’ `Verify` â†’ `Report (with Problem & Solution)` â†’ `Remove in small groups` â†’ `Summarize`
 
 See `examples/report.md` for sample output.
 
@@ -69,9 +58,9 @@ See `examples/report.md` for sample output.
 Make a small project containing: an unused function, a function called only by a string name, and a public export. A good run reports the first and does not remove the other two. Then run it on a real project and compare with and without the skill.
 
 ## Status
-Version 0.1 — Actively evolving.
+Version 0.1 â€” Actively evolving.
 
 ## Author & Contributing
-Created and maintained by **manojpanta** ([GitHub @manojpanta1230](https://github.com/manojpanta1230) · [Portfolio](https://mpanta.com.np)).
+Created and maintained by **manojpanta** ([GitHub @manojpanta1230](https://github.com/manojpanta1230) Â· [Portfolio](https://mpanta.com.np)).
 
 Open an issue with the language, what was wrongly flagged or missed, and a small example.
