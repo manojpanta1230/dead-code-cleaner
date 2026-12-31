@@ -1,13 +1,14 @@
-﻿<div align="center">
+<div align="center">
 
-```ansi
-[1;36m█▀▄ █▀▀ ▄▀█ █▀▄[0m   [1;35m█▀▀ █▀█ █▀▄ █▀▀[0m   [1;33m█▀▀ █   █▀▀ ▄▀█ █▄ █ █▀▀ █▀█[0m
-[1;36m█▄▀ ██▄ █▀█ █▄▀[0m   [1;35m█▄▄ █▄█ █▄▀ ██▄[0m   [1;33m█▄▄ █▄▄ ██▄ █▀█ █ ▀█ ██▄ █▀▄[0m
-```
+<h1 align="center">
+  <span style="color:#06b6d4;">DEAD</span>
+  <span style="color:#ec4899;">CODE</span>
+  <span style="color:#f59e0b;">CLEANER</span>
+  <br>
+  <sub><code>dead-code-cleaner</code></sub>
+</h1>
 
-# Dead Code Cleaner (`dead-code-cleaner`)
-
-**An AI agent skill by [manojpanta](https://github.com/manojpanta1230) that finds unused code, security & secret leaks, and errors/warningsâ€”and removes dead code in small, tested steps.**  
+**An AI agent skill by [manojpanta](https://github.com/manojpanta1230) that finds unused code, security & secret leaks, and errors/warnings—and removes dead code in small, tested steps.**  
 *Reports first. Explains the problem & solution. Changes nothing until you approve.*
 
 [![GitHub](https://img.shields.io/badge/GitHub-manojpanta1230-181717?logo=github)](https://github.com/manojpanta1230/dead-code-cleaner)
@@ -45,7 +46,7 @@ Copy this whole folder, keeping the name `dead-code-cleaner`:
 - `"Remove the high-confidence items from the report."`
 
 ## How It Works
-`Prepare` â†’ `Find & Scan (Dead Code + Security + Errors)` â†’ `Verify` â†’ `Report (with Problem & Solution)` â†’ `Remove in small groups` â†’ `Summarize`
+`Prepare` → `Find & Scan (Dead Code + Security + Errors)` → `Verify` → `Report (with Problem & Solution)` → `Remove in small groups` → `Summarize`
 
 See `examples/report.md` for sample output.
 
@@ -58,9 +59,9 @@ See `examples/report.md` for sample output.
 Make a small project containing: an unused function, a function called only by a string name, and a public export. A good run reports the first and does not remove the other two. Then run it on a real project and compare with and without the skill.
 
 ## Status
-Version 0.1 â€” Actively evolving.
+Version 0.1 — Actively evolving.
 
 ## Author & Contributing
-Created and maintained by **manojpanta** ([GitHub @manojpanta1230](https://github.com/manojpanta1230) Â· [Portfolio](https://mpanta.com.np)).
+Created and maintained by **manojpanta** ([GitHub @manojpanta1230](https://github.com/manojpanta1230) · [Portfolio](https://mpanta.com.np)).
 
 Open an issue with the language, what was wrongly flagged or missed, and a small example.
