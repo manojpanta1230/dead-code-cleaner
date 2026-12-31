@@ -8,20 +8,22 @@ description: Finds and safely removes unused files, functions, imports and depen
 Default mode is **report**: change nothing until the user approves.
 
 ## 1. Prepare
-- Require version control and a clean working tree. If either is missing, only report.
-- Work on a new branch.
+- In report mode, do not edit files, create branches or install into the project. Ask before installing any tool. Create a branch only after removal is approved.
+- For an untrusted repository, ask before running anything (builds, tests and config files execute code).
+- Require version control and a clean working tree before making changes. If either is missing, only report.
 - Run the build and tests. Record the baseline, including existing failures.
 
 ## 2. Find candidates
-- **Language-agnostic & monorepo-ready:** Detect the project's language(s) (and scan each workspace separately in monorepos) and use the matching finder from `references/tools.md`. If a needed finder or security scanner is not installed, install it yourself first and then run it; fall back to compiler warnings, zero-install fallbacks, or manual search only if installation fails.
+- **Language-agnostic & monorepo-ready:** Detect the project's language(s) (and scan each workspace separately in monorepos) and use the matching finder from `references/tools.md`. Ask before installing any missing tool; otherwise use zero-install fallbacks, compiler warnings, or manual search.
 - **Ignore build & cache folders:** Skip `node_modules/`, `dist/`, `build/`, `.next/`, `__pycache__/`, `target/`, and `vendor/` unless explicitly asked.
 - Include static assets (`public/`, `assets/`) as a candidate category for unused files.
 - Exclude framework entrypoints from "unused file" flags (e.g., Next.js `app/**/page.tsx`, `layout.tsx`, `route.ts`, `middleware.ts`, `next.config.*`).
 - Otherwise search by hand for definitions and their references.
 
 ## 2b. Security & secret leak check
-- **Secret & credential leaks:** Run a secret scanner (e.g., `gitleaks` or `trufflehog`; install if missing) and check for hardcoded API keys, tokens, passwords, private keys, connection strings, and `.env` or credential files tracked by Git.
-- **Browser / client-side token exposure:** Check frontend/browser code for exposed secrets (e.g., `NEXT_PUBLIC_`, `VITE_`, `REACT_APP_` variables holding private keys/tokens, or auth tokens stored in `localStorage`/`sessionStorage`). If a secret or API token is exposed to the browser, **alert the developer immediately** with a `CRITICAL: High Penetration Risk` warning.
+- **Secret & credential leaks:** Run a secret scanner (e.g., `gitleaks git --redact` to scan Git history too, or `trufflehog --no-verification` unless the user agrees to live verification) and check for hardcoded API keys, tokens, passwords, private keys, connection strings, and `.env` or credential files tracked by Git.
+- **Browser / client-side token exposure:** Check frontend/browser code for exposed secrets. Note that `NEXT_PUBLIC_` or `VITE_` variables are public by design and are only a leak if their value is secret; a token in `localStorage`/`sessionStorage` is a risk, but not automatically critical.
+- **Revoke / rotate:** Always tell the user to revoke or rotate a leaked key—deleting it from code is not enough.
 - **Vulnerable dependencies:** Run the ecosystem audit tool (`npm audit`, `pip-audit`, `cargo audit`) and flag unused dependencies that also have known vulnerabilities.
 - **Risky patterns:** Flag dangerous sinks in dead or live code (e.g., `eval()`, `exec()`, `dangerouslySetInnerHTML`, disabled TLS verification).
 - **Mask secrets:** Never print full secret values in reports—mask them (e.g., `sk_live_****1234`).
@@ -41,7 +43,7 @@ Search the whole repository, including tests, scripts, config, CI files, templat
 
 ## 4. Report
 Group findings into three clear tables: **Dead Code**, **Security & Secret Leaks**, and **Errors & Warnings**.
-Include columns: `item / issue`, `location`, `problem / impact` (what is wrong and why it matters), `severity / confidence` (`critical`, `high`, `medium`, `low`), `evidence`, and `recommended solution` (exact fix or remediation step).
+Include columns: `item / issue`, `location`, `problem / impact`, `severity` (`critical`, `high`, `medium`, `low`), `confidence` (`high`, `medium`, `low`), `evidence`, and `recommended solution`.
 Then ask the user which items to remove or fix.
 
 ## 5. Remove
