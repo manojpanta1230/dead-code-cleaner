@@ -1,26 +1,48 @@
+<div align="center">
+
+![Dead Code Cleaner](https://capsule-render.vercel.app/api?type=waving&color=0:6366f1,50:ec4899,100:f59e0b&height=200&section=header&text=DEAD%20CODE%20CLEANER&fontSize=52&fontColor=ffffff&fontAlignY=38&desc=AI%20Agent%20Skill%20%E2%80%A2%20Dead%20Code%20%E2%80%A2%20Security%20Leaks%20%E2%80%A2%20Errors%20%26%20Warnings&descAlignY=62&descSize=16&animation=fadeIn)
+
 # Dead Code Cleaner (`dead-code-cleaner`)
 
-**Dead Code Cleaner** is an AI agent skill by **manojpanta** that finds unused code—including dead functions, unused files, unused imports, and unused dependencies—and scans for security issues and leaked secrets, removing dead code in small, tested steps. It reports first and changes nothing until you approve.
+**An AI agent skill by [manojpanta](https://github.com/manojpanta1230) that finds unused code, security & secret leaks, and errors/warnings—and removes dead code in small, tested steps.**  
+*Reports first. Explains the problem & solution. Changes nothing until you approve.*
+
+[![GitHub](https://img.shields.io/badge/GitHub-manojpanta1230-181717?logo=github)](https://github.com/manojpanta1230/dead-code-cleaner)
+[![Portfolio](https://img.shields.io/badge/Portfolio-mpanta.com.np-blue)](https://mpanta.com.np)
+[![License](https://img.shields.io/github/license/manojpanta1230/dead-code-cleaner)](LICENSE)
+
+</div>
+
+---
+
+## What It Checks
+- **Dead Code:** Unused files, functions, imports, dependencies, and static assets (`public/`, `assets/`), while excluding framework entrypoints (e.g., Next.js `app/**/page.tsx`, `layout.tsx`, `route.ts`, `middleware.ts`, `next.config.*`) and distinguishing dead code from over-exported symbols.
+- **Security & Secret Leaks:** Hardcoded API keys, tokens, passwords, `.env` files tracked in Git, vulnerable dependencies, risky code patterns, and **browser/client-side token exposure** (`NEXT_PUBLIC_`, `VITE_`, `REACT_APP_`, `localStorage`) with `CRITICAL: High Penetration Risk` alerts.
+- **Errors & Warnings:** Compiler errors, type errors, lint warnings, and deprecations—with a **problem / impact** explanation and **recommended solution** for every finding.
+
+## Supported Languages
+Works on **any programming language** (including monorepos):  
+**JavaScript / TypeScript**, **Python**, **Go**, **Rust**, **Java / Kotlin**, **C / C++**, **C# / .NET**, **PHP**, **Ruby**, and **Dart / Flutter**.  
+Missing finder or security tools are installed automatically, with zero-install fallbacks (see `references/tools.md`).
 
 ## Requirements
 - An AI agent that supports [Agent Skills](https://agentskills.io) and can read files. Removal also needs file editing and a terminal.
 - A project under Git. Tests are strongly recommended.
-- Optional: a finder tool (see `references/tools.md`).
 
 ## Install
 Copy this whole folder, keeping the name `dead-code-cleaner`:
 
-- Claude Code, all projects: `~/.claude/skills/dead-code-cleaner/`
-- Claude Code, one project: `.claude/skills/dead-code-cleaner/`
-- Other agents: use that tool's skills directory (see its documentation).
+- **Claude Code (all projects):** `~/.claude/skills/dead-code-cleaner/`
+- **Claude Code (one project):** `.claude/skills/dead-code-cleaner/`
+- **Other agents:** Use that tool's skills directory (see its documentation).
 
 ## Use
-- "Find dead code and leaked secrets in this project." (report only)
-- "Check `src/utils` for unused functions."
-- "Remove the high-confidence items from the report."
+- `"Find dead code, leaked secrets, and errors in this project."` *(report only)*
+- `"Check src/utils for unused functions."`
+- `"Remove the high-confidence items from the report."`
 
-## How it works
-Prepare → find → verify → report → remove in small groups → summarize.
+## How It Works
+`Prepare` → `Find & Scan (Dead Code + Security + Errors)` → `Verify` → `Report (with Problem & Solution)` → `Remove in small groups` → `Summarize`
 
 See `examples/report.md` for sample output.
 
@@ -29,16 +51,13 @@ See `examples/report.md` for sample output.
 - Passing tests only cover what they test.
 - Review the diff before merging.
 
-## Test it
+## Test It
 Make a small project containing: an unused function, a function called only by a string name, and a public export. A good run reports the first and does not remove the other two. Then run it on a real project and compare with and without the skill.
 
 ## Status
-Version 0.1. Not yet tested on real projects.
+Version 0.1 — Actively evolving.
 
 ## Author & Contributing
 Created and maintained by **manojpanta** ([GitHub @manojpanta1230](https://github.com/manojpanta1230) · [Portfolio](https://mpanta.com.np)).
 
 Open an issue with the language, what was wrongly flagged or missed, and a small example.
-
-## License
-MIT. See `LICENSE`.
