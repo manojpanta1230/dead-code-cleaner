@@ -1,0 +1,52 @@
+"""Automated tests for scripts/scan.py using temporary fixture repositories."""
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SCANNER = ROOT / "scripts" / "scan.py"
+
+
+class TestDeadCodeCleanerScanner(unittest.TestCase):
+    def run_scanner(self, target: Path) -> dict:
+        proc = subprocess.run(
+            [sys.executable, str(SCANNER), str(target), "--json"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return json.loads(proc.stdout)
+
+    def test_detects_secret_and_masks_value(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "config.py").write_text('AWS_KEY = "AKIAIOSFODNN7EXAMPLE"\n', encoding="utf-8")
+            report = self.run_scanner(repo)
+            items = [f["item"] for f in report["findings"]]
+            self.assertTrue(any("AWS Access Key" in item for item in items))
+            self.assertFalse(any("AKIAIOSFODNN7EXAMPLE" in item for item in items), "Secret must be masked")
+
+    def test_detects_browser_localstorage_token(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "auth.js").write_text('localStorage.setItem("token", userToken);\n', encoding="utf-8")
+            report = self.run_scanner(repo)
+            self.assertTrue(
+                any(f["category"] == "security" and f["severity"] == "medium" for f in report["findings"])
+            )
+
+    def test_clean_repo_returns_zero_findings(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "app").mkdir()
+            (repo / "app" / "page.tsx").write_text("export default function Page() { return null; }\n", encoding="utf-8")
+            report = self.run_scanner(repo)
+            self.assertEqual(report["total_findings"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

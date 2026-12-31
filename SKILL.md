@@ -14,6 +14,7 @@ Default mode is **report**: change nothing until the user approves.
 - Run the build and tests. Record the baseline, including existing failures.
 
 ## 2. Find candidates
+- **Structured first pass:** Run `python scripts/scan.py --json` (read-only, zero-dependency) to get machine-readable findings for secrets, browser tokens, and available ecosystem tools.
 - **Language-agnostic & monorepo-ready:** Detect the project's language(s) (and scan each workspace separately in monorepos) and use the matching finder from `references/tools.md`. Ask before installing any missing tool; otherwise use zero-install fallbacks, compiler warnings, or manual search.
 - **Ignore build & cache folders:** Skip `node_modules/`, `dist/`, `build/`, `.next/`, `__pycache__/`, `target/`, and `vendor/` unless explicitly asked.
 - Include static assets (`public/`, `assets/`) as a candidate category for unused files.
@@ -21,8 +22,11 @@ Default mode is **report**: change nothing until the user approves.
 - Otherwise search by hand for definitions and their references.
 
 ## 2b. Security & secret leak check
-- **Secret & credential leaks:** Run a secret scanner (e.g., `gitleaks git --redact` to scan Git history too, or `trufflehog --no-verification` unless the user agrees to live verification) and check for hardcoded API keys, tokens, passwords, private keys, connection strings, and `.env` or credential files tracked by Git.
+- **Secret & credential leaks:** Run a secret scanner across all Git refs (e.g., `gitleaks git --redact --log-opts="--all"`, or `trufflehog --no-verification` unless the user agrees to live verification) and check for hardcoded API keys, tokens, passwords, private keys, connection strings, and `.env` or credential files tracked by Git.
+- **Suppression & false-positive verification:** Respect `.gitleaksignore` / allowlists, and verify whether a match is a real secret vs. a placeholder, example, or test fixture before marking it `critical`.
 - **Browser / client-side token exposure:** Check frontend/browser code for exposed secrets. Note that `NEXT_PUBLIC_` or `VITE_` variables are public by design and are only a leak if their value is secret; a token in `localStorage`/`sessionStorage` is a risk, but not automatically critical.
+- **Dependency & lockfile consistency:** Verify lockfiles (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `poetry.lock`, `Cargo.lock`, `go.sum`) are present and in sync with manifests, then run the ecosystem audit tool (`npm audit`, `pip-audit`, `cargo audit`).
+- **Severity normalization:** Normalize all scanner outputs to `critical`, `high`, `medium`, `low` using the standardized finding format (`category`, `item`, `location`, `problem`, `severity`, `confidence`, `evidence`, `solution`).
 - **Revoke / rotate:** Always tell the user to revoke or rotate a leaked key—deleting it from code is not enough.
 - **Vulnerable dependencies:** Run the ecosystem audit tool (`npm audit`, `pip-audit`, `cargo audit`) and flag unused dependencies that also have known vulnerabilities.
 - **Risky patterns:** Flag dangerous sinks in dead or live code (e.g., `eval()`, `exec()`, `dangerouslySetInnerHTML`, disabled TLS verification).
@@ -43,7 +47,7 @@ Search the whole repository, including tests, scripts, config, CI files, templat
 
 ## 4. Report
 Group findings into three clear tables: **Dead Code**, **Security & Secret Leaks**, and **Errors & Warnings**.
-Include columns: `item / issue`, `location`, `problem / impact`, `severity` (`critical`, `high`, `medium`, `low`), `confidence` (`high`, `medium`, `low`), `evidence`, and `recommended solution`.
+Include columns: `item / issue`, `location`, `problem / impact`, `severity` (`critical`, `high`, `medium`, `low`), `confidence` (`high`, `medium`, `low`), `status` (`remove`, `in use`, `uncertain`, `fix`), `evidence`, and `recommended solution`.
 Then ask the user which items to remove or fix.
 
 ## 5. Remove

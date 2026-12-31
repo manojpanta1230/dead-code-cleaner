@@ -23,7 +23,7 @@
 ## Supported Languages
 Works on **any programming language** (including monorepos):  
 **JavaScript / TypeScript**, **Python**, **Go**, **Rust**, **Java / Kotlin**, **C / C++**, **C# / .NET**, **PHP**, **Ruby**, and **Dart / Flutter**.  
-Missing finder or security tools are installed automatically, with zero-install fallbacks (see `references/tools.md`).
+Missing finder or security tools are never installed without your approval—the skill asks first, or uses zero-install fallbacks (`scripts/scan.py`, `eslint`, `tsc`) and manual search (see `references/tools.md`).
 
 ## Requirements
 - An AI agent that supports [Agent Skills](https://agentskills.io) and can read files. Removal also needs file editing and a terminal.
