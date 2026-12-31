@@ -46,6 +46,20 @@ class TestDeadCodeCleanerScanner(unittest.TestCase):
             (repo / "app" / "page.tsx").write_text("export default function Page() { return null; }\n", encoding="utf-8")
             report = self.run_scanner(repo)
             self.assertEqual(report["total_findings"], 0)
+            self.assertIn("checks_failed", report)
+
+    def test_fail_on_findings_returns_exit_code_one(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "env.js").write_text('const gKey = "AIzaSyD1234567890abcdef1234567890abcdef12";\n', encoding="utf-8")
+            proc = subprocess.run(
+                [sys.executable, str(SCANNER), str(repo), "--json", "--fail-on-findings"],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc.returncode, 1)
+            report = json.loads(proc.stdout)
+            self.assertTrue(any("Google API Key" in f["item"] for f in report["findings"]))
 
 
 if __name__ == "__main__":

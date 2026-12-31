@@ -35,6 +35,10 @@ SECRET_PATTERNS: list[tuple[str, re.Pattern[str], str]] = [
     ("Private Key Header", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"), "critical"),
     ("GitHub Token", re.compile(r"gh[pousr]_[A-Za-z0-9_]{36,}"), "critical"),
     ("Stripe Live Key", re.compile(r"sk_live_[0-9a-zA-Z]{24,}"), "critical"),
+    ("Google API Key", re.compile(r"AIza[0-9A-Za-z\-_]{35}"), "high"),
+    ("Slack Token", re.compile(r"xox[baprs]-[0-9A-Za-z\-]{10,}"), "critical"),
+    ("OpenAI API Key", re.compile(r"sk-[A-Za-z0-9]{20,}"), "critical"),
+    ("DB Connection String", re.compile(r"(?:postgres|postgresql|mysql|mongodb(?:\+srv)?):\/\/[^:\s]+:[^@\s]+@[^\s]+"), "critical"),
     ("Generic Secret Assignment", re.compile(r"""(?i)(?:api_key|secret_key|auth_token|password)\s*[:=]\s*['"][^'"]{12,}['"]"""), "high"),
 ]
 
@@ -98,6 +102,7 @@ def scan_secrets_and_browser(root: Path) -> list[dict[str, Any]]:
                             "problem": "Potential hardcoded secret in source file.",
                             "severity": severity,
                             "confidence": "medium",
+                            "status": "fix",
                             "evidence": f"Matched {label} pattern",
                             "solution": "Revoke/rotate the key immediately, remove from code & Git history, and use environment variables.",
                         })
@@ -109,36 +114,44 @@ def scan_secrets_and_browser(root: Path) -> list[dict[str, Any]]:
                         "problem": "Tokens in localStorage are accessible to XSS scripts in the browser.",
                         "severity": "medium",
                         "confidence": "high",
+                        "status": "fix",
                         "evidence": "localStorage.setItem(...) with auth/token key",
                         "solution": "Prefer HttpOnly, Secure cookies for session tokens if feasible.",
                     })
     return findings
 
 
-def scan_tools(root: Path, langs: list[str]) -> tuple[list[dict[str, Any]], list[str]]:
+def scan_tools(root: Path, langs: list[str]) -> tuple[list[dict[str, Any]], list[str], list[dict[str, Any]]]:
     findings: list[dict[str, Any]] = []
     checks_run: list[str] = []
+    checks_failed: list[dict[str, Any]] = []
 
     if "python" in langs and shutil.which("vulture"):
-        code, out, _ = run_cmd(["vulture", ".", "--min-confidence", "60"], root)
-        checks_run.append("vulture . --min-confidence 60")
-        for line in out.splitlines():
-            if ":" in line:
-                loc, _, msg = line.partition(": ")
-                findings.append({
-                    "category": "dead_code",
-                    "item": msg.strip(),
-                    "location": loc.strip(),
-                    "problem": "Potentially unused Python symbol.",
-                    "severity": "low",
-                    "confidence": "medium",
-                    "evidence": "vulture --min-confidence 60",
-                    "solution": "Verify no dynamic/decorator usage, then remove if unused.",
-                })
+        code, out, err = run_cmd(["vulture", ".", "--min-confidence", "60"], root)
+        if code == 127:
+            checks_failed.append({"tool": "vulture", "exit_code": code, "stderr": err.strip()[:300]})
+        else:
+            checks_run.append("vulture . --min-confidence 60")
+            for line in out.splitlines():
+                if ":" in line:
+                    loc, _, msg = line.partition(": ")
+                    findings.append({
+                        "category": "dead_code",
+                        "item": msg.strip(),
+                        "location": loc.strip(),
+                        "problem": "Potentially unused Python symbol.",
+                        "severity": "low",
+                        "confidence": "medium",
+                        "status": "remove",
+                        "evidence": "vulture --min-confidence 60",
+                        "solution": "Verify no dynamic/decorator usage, then remove if unused.",
+                    })
 
     if "js_ts" in langs and shutil.which("npx"):
-        code, out, _ = run_cmd(["npx", "--no-install", "tsc", "--noEmit", "--noUnusedLocals", "--noUnusedParameters"], root)
-        if code != 127:
+        code, out, err = run_cmd(["npx", "--no-install", "tsc", "--noEmit", "--noUnusedLocals", "--noUnusedParameters"], root)
+        if code == 127 or ("error TS" not in out and code != 0 and err.strip()):
+            checks_failed.append({"tool": "tsc", "exit_code": code, "stderr": err.strip()[:300]})
+        else:
             checks_run.append("tsc --noEmit --noUnusedLocals --noUnusedParameters")
             for line in out.splitlines():
                 if "error TS" in line:
@@ -149,49 +162,79 @@ def scan_tools(root: Path, langs: list[str]) -> tuple[list[dict[str, Any]], list
                         "problem": "TypeScript compiler or unused-symbol error.",
                         "severity": "medium",
                         "confidence": "high",
+                        "status": "fix",
                         "evidence": "tsc --noEmit",
                         "solution": "Fix the type error or remove the unused local/parameter.",
                     })
 
-    if shutil.which("gitleaks"):
-        code, out, _ = run_cmd(["gitleaks", "git", "--redact", "--report-format", "json", "--report-path", "-"], root)
-        checks_run.append("gitleaks git --redact")
-        if out.strip().startswith("["):
+    if "js_ts" in langs and (root / "package-lock.json").exists() and shutil.which("npm"):
+        code, out, err = run_cmd(["npm", "audit", "--json"], root)
+        if code == 127 or not out.strip().startswith("{"):
+            checks_failed.append({"tool": "npm audit", "exit_code": code, "stderr": err.strip()[:300]})
+        else:
+            checks_run.append("npm audit --json")
             try:
-                leaks = json.loads(out)
-                for leak in leaks:
+                audit_data = json.loads(out)
+                for pkg, info in audit_data.get("vulnerabilities", {}).items():
+                    sev = info.get("severity", "medium")
                     findings.append({
                         "category": "security",
-                        "item": leak.get("RuleID", "gitleaks-secret"),
-                        "location": f"{leak.get('File', '?')}:{leak.get('StartLine', '?')}",
-                        "problem": "Secret detected in Git history.",
-                        "severity": "critical",
+                        "item": f"Vulnerable dependency: {pkg}",
+                        "location": "package-lock.json",
+                        "problem": f"Known {sev} vulnerability in {pkg}.",
+                        "severity": sev if sev in {"critical", "high", "medium", "low"} else "medium",
                         "confidence": "high",
-                        "evidence": "gitleaks git --redact",
-                        "solution": "Revoke/rotate the leaked key immediately and purge it from Git history.",
+                        "status": "fix",
+                        "evidence": "npm audit --json",
+                        "solution": f"Update or remove {pkg} if unused.",
                     })
             except json.JSONDecodeError:
                 pass
 
-    return findings, checks_run
+    if shutil.which("gitleaks"):
+        code, out, err = run_cmd(["gitleaks", "git", "--redact", "--log-opts=--all", "--report-format", "json", "--report-path", "-"], root)
+        if code == 127:
+            checks_failed.append({"tool": "gitleaks", "exit_code": code, "stderr": err.strip()[:300]})
+        else:
+            checks_run.append("gitleaks git --redact --log-opts=--all")
+            if out.strip().startswith("["):
+                try:
+                    for leak in json.loads(out):
+                        findings.append({
+                            "category": "security",
+                            "item": leak.get("RuleID", "gitleaks-secret"),
+                            "location": f"{leak.get('File', '?')}:{leak.get('StartLine', '?')}",
+                            "problem": "Secret detected in Git history.",
+                            "severity": "critical",
+                            "confidence": "high",
+                            "status": "fix",
+                            "evidence": "gitleaks git --redact --log-opts=--all",
+                            "solution": "Revoke/rotate the leaked key immediately and purge it from Git history.",
+                        })
+                except json.JSONDecodeError:
+                    pass
+
+    return findings, checks_run, checks_failed
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Dead Code Cleaner structured scanner")
     parser.add_argument("path", nargs="?", default=".", help="Repository path to scan")
     parser.add_argument("--json", action="store_true", help="Output machine-readable JSON")
+    parser.add_argument("--fail-on-findings", action="store_true", help="Exit with code 1 if any findings are reported")
     args = parser.parse_args()
 
     root = Path(args.path).resolve()
     langs = detect_languages(root)
     findings = scan_secrets_and_browser(root)
-    tool_findings, checks_run = scan_tools(root, langs)
+    tool_findings, checks_run, checks_failed = scan_tools(root, langs)
     findings.extend(tool_findings)
 
     report = {
         "root": str(root),
         "languages_detected": langs,
         "checks_run": ["built-in secret & browser-token scan", *checks_run],
+        "checks_failed": checks_failed,
         "total_findings": len(findings),
         "findings": findings,
     }
@@ -201,9 +244,14 @@ def main() -> int:
     else:
         print(f"Languages: {', '.join(langs) or 'generic'}")
         print(f"Checks run: {', '.join(report['checks_run'])}")
+        if checks_failed:
+            print(f"Checks failed: {len(checks_failed)}")
         print(f"Total findings: {len(findings)}")
         for f in findings:
-            print(f"- [{f['category']}] ({f['severity']}/{f['confidence']}) {f['location']}: {f['item']}")
+            print(f"- [{f['category']}] ({f['severity']}/{f['confidence']}/{f['status']}) {f['location']}: {f['item']}")
+
+    if args.fail_on_findings and findings:
+        return 1
     return 0
 
 
