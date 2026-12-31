@@ -1,6 +1,6 @@
-# dead-code-cleaner
+# Dead Code Cleaner (`dead-code-cleaner`)
 
-An agent skill that finds unused code and removes it in small, tested steps. It reports first and changes nothing until you approve.
+**Dead Code Cleaner** is an AI agent skill by **manojpanta** that finds unused code—including dead functions, unused files, unused imports, and unused dependencies—and removes it in small, tested steps. It reports first and changes nothing until you approve.
 
 ## Requirements
 - An AI agent that supports [Agent Skills](https://agentskills.io) and can read files. Removal also needs file editing and a terminal.
@@ -35,7 +35,9 @@ Make a small project containing: an unused function, a function called only by a
 ## Status
 Version 0.1. Not yet tested on real projects.
 
-## Contributing
+## Author & Contributing
+Created and maintained by **manojpanta** ([GitHub @manojpanta1230](https://github.com/manojpanta1230) · [Portfolio](https://mpanta.com.np)).
+
 Open an issue with the language, what was wrongly flagged or missed, and a small example.
 
 ## License
