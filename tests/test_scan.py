@@ -61,6 +61,18 @@ class TestDeadCodeCleanerScanner(unittest.TestCase):
             report = json.loads(proc.stdout)
             self.assertTrue(any("Google API Key" in f["item"] for f in report["findings"]))
 
+    def test_detects_env_json_password_and_sk_proj_key(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / ".env").write_text("API_KEY=supersecretvalue99\n", encoding="utf-8")
+            (repo / "config.json").write_text('{"password": "mysecret123"}\n', encoding="utf-8")
+            (repo / "ai.py").write_text('OPENAI_KEY = "sk-proj-abc1234567890xyz987654"\n', encoding="utf-8")
+            report = self.run_scanner(repo)
+            locations = {f["location"].split(":")[0] for f in report["findings"]}
+            self.assertIn(".env", locations)
+            self.assertIn("config.json", locations)
+            self.assertIn("ai.py", locations)
+
 
 if __name__ == "__main__":
     unittest.main()

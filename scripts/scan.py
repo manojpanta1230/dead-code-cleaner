@@ -37,9 +37,9 @@ SECRET_PATTERNS: list[tuple[str, re.Pattern[str], str]] = [
     ("Stripe Live Key", re.compile(r"sk_live_[0-9a-zA-Z]{24,}"), "critical"),
     ("Google API Key", re.compile(r"AIza[0-9A-Za-z\-_]{35}"), "high"),
     ("Slack Token", re.compile(r"xox[baprs]-[0-9A-Za-z\-]{10,}"), "critical"),
-    ("OpenAI API Key", re.compile(r"sk-[A-Za-z0-9]{20,}"), "critical"),
+    ("OpenAI API Key", re.compile(r"sk-(?:proj-)?[A-Za-z0-9\-_]{20,}"), "critical"),
     ("DB Connection String", re.compile(r"(?:postgres|postgresql|mysql|mongodb(?:\+srv)?):\/\/[^:\s]+:[^@\s]+@[^\s]+"), "critical"),
-    ("Generic Secret Assignment", re.compile(r"""(?i)(?:api_key|secret_key|auth_token|password)\s*[:=]\s*['"][^'"]{12,}['"]"""), "high"),
+    ("Generic Secret Assignment", re.compile(r"""(?i)(?:['"]?(?:api_key|secret_key|auth_token|access_token|password|passwd|secret)['"]?\s*[:=]\s*['"]?([^\s'",}{]{8,})['"]?)"""), "high"),
 ]
 
 BROWSER_TOKEN_PATTERN = re.compile(r"localStorage\.setItem\(\s*['\"](?:token|auth|jwt|access_token|secret)['\"]", re.I)
