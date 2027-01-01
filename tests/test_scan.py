@@ -73,6 +73,19 @@ class TestDeadCodeCleanerScanner(unittest.TestCase):
             self.assertIn("config.json", locations)
             self.assertIn("ai.py", locations)
 
+    def test_ignores_safe_unquoted_password_and_secret_references(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "app.js").write_text(
+                'password = request.form["password"]\n'
+                "const secret = process.env.SECRET;\n"
+                "password: hashedPassword,\n"
+                "password = get_password()\n",
+                encoding="utf-8",
+            )
+            report = self.run_scanner(repo)
+            self.assertEqual(report["total_findings"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

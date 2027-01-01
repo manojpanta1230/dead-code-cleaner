@@ -39,8 +39,10 @@ SECRET_PATTERNS: list[tuple[str, re.Pattern[str], str]] = [
     ("Slack Token", re.compile(r"xox[baprs]-[0-9A-Za-z\-]{10,}"), "critical"),
     ("OpenAI API Key", re.compile(r"sk-(?:proj-)?[A-Za-z0-9\-_]{20,}"), "critical"),
     ("DB Connection String", re.compile(r"(?:postgres|postgresql|mysql|mongodb(?:\+srv)?):\/\/[^:\s]+:[^@\s]+@[^\s]+"), "critical"),
-    ("Generic Secret Assignment", re.compile(r"""(?i)(?:['"]?(?:api_key|secret_key|auth_token|access_token|password|passwd|secret)['"]?\s*[:=]\s*['"]?([^\s'",}{]{8,})['"]?)"""), "high"),
+    ("Generic Secret Assignment", re.compile(r"""(?i)(?:['"]?(?:api_key|secret_key|auth_token|access_token|password|passwd|secret)['"]?\s*[:=]\s*['"]([^'"]{8,})['"])"""), "high"),
 ]
+
+ENV_SECRET_PATTERN = re.compile(r"""(?i)^(?:export\s+)?(?:api_key|secret_key|auth_token|access_token|password|passwd|secret)\s*=\s*['"]?([^\s'"#]{8,})['"]?$""")
 
 BROWSER_TOKEN_PATTERN = re.compile(r"localStorage\.setItem\(\s*['\"](?:token|auth|jwt|access_token|secret)['\"]", re.I)
 
@@ -91,10 +93,13 @@ def scan_secrets_and_browser(root: Path) -> list[dict[str, Any]]:
                 text = fpath.read_text(encoding="utf-8", errors="ignore")
             except OSError:
                 continue
+            is_env_file = fname == ".env" or fname.startswith(".env.")
             for idx, line in enumerate(text.splitlines(), start=1):
+                matched_secret = False
                 for label, pattern, severity in SECRET_PATTERNS:
                     m = pattern.search(line)
                     if m:
+                        matched_secret = True
                         findings.append({
                             "category": "security",
                             "item": f"{label} ({mask_secret(m.group(0))})",
@@ -106,6 +111,18 @@ def scan_secrets_and_browser(root: Path) -> list[dict[str, Any]]:
                             "evidence": f"Matched {label} pattern",
                             "solution": "Revoke/rotate the key immediately, remove from code & Git history, and use environment variables.",
                         })
+                if is_env_file and not matched_secret and ENV_SECRET_PATTERN.search(line.strip()):
+                    findings.append({
+                        "category": "security",
+                        "item": "Unquoted secret in .env file",
+                        "location": f"{rel}:{idx}",
+                        "problem": "Potential secret in .env config file.",
+                        "severity": "high",
+                        "confidence": "medium",
+                        "status": "fix",
+                        "evidence": "Matched .env secret assignment",
+                        "solution": "Ensure .env is gitignored and never committed; rotate if exposed.",
+                    })
                 if BROWSER_TOKEN_PATTERN.search(line):
                     findings.append({
                         "category": "security",
