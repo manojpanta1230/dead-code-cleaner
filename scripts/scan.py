@@ -142,7 +142,7 @@ def scan_tools(root: Path, langs: list[str]) -> tuple[list[dict[str, Any]], list
                         "problem": "Potentially unused Python symbol.",
                         "severity": "low",
                         "confidence": "medium",
-                        "status": "remove",
+                        "status": "uncertain",
                         "evidence": "vulture --min-confidence 60",
                         "solution": "Verify no dynamic/decorator usage, then remove if unused.",
                     })

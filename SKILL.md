@@ -33,7 +33,7 @@ Default mode is **report**: change nothing until the user approves.
 - **Mask secrets:** Never print full secret values in reports—mask them (e.g., `sk_live_****1234`).
 
 ## 2c. Errors & warnings check
-- Run the project's linter, typechecker, and build (e.g., `eslint`, `tsc --noEmit`, `ruff`, `mypy`, `cargo clippy`; install if missing).
+- Run the project's linter, typechecker, and build (e.g., `eslint`, `tsc --noEmit`, `ruff`, `mypy`, `cargo clippy`; ask before installing if missing).
 - Collect all compiler errors, type errors, lint warnings, and deprecation warnings—not just dead code.
 
 ## 3. Verify each candidate
